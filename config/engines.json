@@ -1,0 +1,267 @@
+{
+  "engines": {
+    "ue4": {
+      "name": "Unreal Engine 4",
+      "save_signatures": [
+        {
+          "magic": "GVAS",
+          "offset": 0,
+          "description": "UE4 GvasSaveGame header"
+        },
+        {
+          "magic": "FAKEFILE",
+          "offset": 0,
+          "description": "UE4 Pak-based save"
+        },
+        {
+          "magic": "PLSA",
+          "offset": 0,
+          "description": "UE4 LevelSave"
+        }
+      ],
+      "save_extensions": [
+        ".sav",
+        ".ue4save",
+        ".bin"
+      ],
+      "common_paths": [
+        "%LOCALAPPDATA%/{GameName}/Saved/SaveGames/",
+        "%USERPROFILE%/Documents/My Games/{GameName}/",
+        "{GameRoot}/Saves/"
+      ],
+      "encryption_hints": [
+        "pak",
+        "aes",
+        "gvas_compress"
+      ],
+      "endian": "little"
+    },
+    "ue5": {
+      "name": "Unreal Engine 5",
+      "save_signatures": [
+        {
+          "magic": "GVAS",
+          "offset": 0,
+          "description": "UE5 GvasSaveGame header"
+        },
+        {
+          "magic": "UE5S",
+          "offset": 0,
+          "description": "UE5 custom save format"
+        }
+      ],
+      "save_extensions": [
+        ".sav",
+        ".ue5save",
+        ".bin"
+      ],
+      "common_paths": [
+        "%LOCALAPPDATA%/{GameName}/Saved/SaveGames/",
+        "%USERPROFILE%/Documents/My Games/{GameName}/"
+      ],
+      "encryption_hints": [
+        "pak",
+        "aes",
+        "oodle_compress"
+      ],
+      "endian": "little"
+    },
+    "unity": {
+      "name": "Unity Engine",
+      "save_signatures": [
+        {
+          "magic": "UnityFS",
+          "offset": 0,
+          "description": "Unity asset bundle save"
+        },
+        {
+          "magic": "UnityWeb",
+          "offset": 0,
+          "description": "Unity web save"
+        }
+      ],
+      "save_extensions": [
+        ".dat",
+        ".sav",
+        ".es3",
+        ".json",
+        ".bin"
+      ],
+      "common_paths": [
+        "%USERPROFILE%/AppData/LocalLow/{Publisher}/{GameName}/",
+        "%USERPROFILE%/AppData/Local/{GameName}/",
+        "{GameRoot}/{GameName}_Data/Saves/"
+      ],
+      "encryption_hints": [
+        "playerprefs",
+        "base64",
+        "rijndael"
+      ],
+      "endian": "little"
+    },
+    "godot": {
+      "name": "Godot Engine",
+      "save_signatures": [
+        {
+          "magic": "GDSC",
+          "offset": 0,
+          "description": "Godot save container (magic)"
+        }
+      ],
+      "save_extensions": [
+        ".tres",
+        ".tscn",
+        ".res",
+        ".save",
+        ".dat"
+      ],
+      "common_paths": [
+        "%APPDATA%/Godot/app_userdata/{GameName}/",
+        "{GameRoot}/user://saves/",
+        "%USERPROFILE%/AppData/Roaming/Godot/app_userdata/{GameName}/"
+      ],
+      "encryption_hints": [
+        "gdscript_encode",
+        "var2bytes"
+      ],
+      "endian": "little"
+    },
+    "re_engine": {
+      "name": "RE Engine (Capcom)",
+      "save_signatures": [
+        {
+          "magic": "RE_SV",
+          "offset": 0,
+          "description": "RE Engine save file"
+        },
+        {
+          "magic": "MDF",
+          "offset": 0,
+          "description": "RE Engine MDF container"
+        }
+      ],
+      "save_extensions": [
+        ".bin",
+        ".sav",
+        ".dat"
+      ],
+      "common_paths": [
+        "{GameRoot}/steam_settings/",
+        "%USERPROFILE%/Documents/Capcom/{GameName}/",
+        "{GameRoot}/remote/"
+      ],
+      "encryption_hints": [
+        "aes_ecb",
+        "xtea",
+        "custom_xor"
+      ],
+      "endian": "little"
+    },
+    "source": {
+      "name": "Source Engine",
+      "save_signatures": [
+        {
+          "magic": "VBSP",
+          "offset": 0,
+          "description": "Source BSP save"
+        },
+        {
+          "magic": "SAV",
+          "offset": 0,
+          "description": "Source generic save"
+        }
+      ],
+      "save_extensions": [
+        ".sav",
+        ".hl2"
+      ],
+      "common_paths": [
+        "{GameRoot}/SAVE/",
+        "{GameRoot}/save/"
+      ],
+      "encryption_hints": [
+        "none_plain"
+      ],
+      "endian": "little"
+    },
+    "cryengine": {
+      "name": "CryEngine",
+      "save_signatures": [
+        {
+          "magic": "CRYS",
+          "offset": 0,
+          "description": "CryEngine save"
+        },
+        {
+          "magic": "CryXML",
+          "offset": 0,
+          "description": "CryEngine XML save"
+        }
+      ],
+      "save_extensions": [
+        ".sav",
+        ".csf",
+        ".xml"
+      ],
+      "common_paths": [
+        "%USERPROFILE%/Saved Games/{GameName}/",
+        "%USERPROFILE%/Documents/My Games/{GameName}/"
+      ],
+      "encryption_hints": [
+        "pak_compress",
+        "zip"
+      ],
+      "endian": "little"
+    },
+    "generic": {
+      "name": "Generic/Proprietary",
+      "save_signatures": [
+        {
+          "magic": "JSON",
+          "offset": 0,
+          "description": "Plain JSON save"
+        },
+        {
+          "magic": "<?xml",
+          "offset": 0,
+          "description": "XML save"
+        },
+        {
+          "magic": "SQLite",
+          "offset": 0,
+          "description": "SQLite database save"
+        }
+      ],
+      "save_extensions": [
+        ".json",
+        ".xml",
+        ".db",
+        ".sqlite",
+        ".sav",
+        ".dat",
+        ".bin"
+      ],
+      "common_paths": [
+        "%USERPROFILE%/Documents/{GameName}/",
+        "%USERPROFILE%/Saved Games/{GameName}/",
+        "{GameRoot}/saves/",
+        "{GameRoot}/Saves/",
+        "{GameRoot}/save/"
+      ],
+      "encryption_hints": [
+        "unknown"
+      ],
+      "endian": "little"
+    }
+  },
+  "format_priorities": {
+    "binary": 1,
+    "json": 2,
+    "xml": 3,
+    "sqlite": 4,
+    "encrypted": 5,
+    "compressed": 6,
+    "pak": 7,
+    "unknown": 99
+  }
+}

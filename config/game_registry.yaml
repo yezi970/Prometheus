@@ -1,0 +1,345 @@
+# Prometheus 游戏存档注册表
+# 收录35+游戏的存档位置和已知格式信息
+
+games:
+  - name: "Sifu"
+    publisher: "Sloclap"
+    engine: ue4
+    save_type: encrypted_binary
+    encryption: [xor_single_byte, aes_ecb]
+    extensions: [".sav"]
+    paths:
+      - "%LOCALAPPDATA%/Sifu/Saved/SaveGames/"
+    known_fields: [health, focus, age, death_count, shrine_unlocks, skill_points, xp]
+    notes: "AES-ECB key 0x40A2...B49DA; 29GB total assets; XOR primary + AES partial"
+
+  - name: "Devil May Cry 5"
+    publisher: "Capcom"
+    engine: re_engine
+    save_type: encrypted_binary
+    encryption: [xor_multi_byte]
+    extensions: [".bin"]
+    paths:
+      - "{GameRoot}/steam_settings/"
+      - "%USERPROFILE%/Documents/Capcom/Devil May Cry 5/"
+    known_fields: [red_orbs, blue_orbs, gold_orbs, mission_progress, style_rank, upgrades]
+    notes: "33GB main PAK; re_chunk_000.pak contains game data"
+
+  - name: "It Takes Two"
+    publisher: "Hazelight Studios"
+    engine: ue4
+    save_type: gvas_binary
+    encryption: [checksum_md5]
+    extensions: [".sav"]
+    paths:
+      - "%LOCALAPPDATA%/ItTakesTwo/Saved/SaveGames/"
+    known_fields: [chapter_progress, minigames_found, collectibles, cody_abilities, may_abilities]
+    notes: "GvasSaveGame format; MD5 checksum at end; 524 character asset files extracted"
+
+  - name: "Black Myth: Wukong"
+    publisher: "Game Science"
+    engine: ue5
+    save_type: encrypted_binary
+    encryption: [aes_cbc]
+    extensions: [".sav"]
+    paths:
+      - "%LOCALAPPDATA%/b1/Saved/SaveGames/"
+    known_fields: [health, mana, stamina, level, experience, sparks, items, equipment]
+    notes: "UE5 custom save with AES-CBC; FModel usmap available"
+
+  - name: "7 Days To Die"
+    publisher: "The Fun Pimps"
+    engine: unity
+    save_type: binary
+    encryption: []
+    extensions: [".ttp", ".map", ".dat"]
+    paths:
+      - "%APPDATA%/7DaysToDie/Saves/"
+    known_fields: [player_position, inventory, skills, game_time, world_seed]
+    notes: "Unity binary save; 16634 mod files available"
+
+  - name: "Valheim"
+    publisher: "Iron Gate"
+    engine: unity
+    save_type: binary
+    encryption: [zlib_compress]
+    extensions: [".fwl", ".db"]
+    paths:
+      - "%APPDATA%/../LocalLow/IronGate/Valheim/"
+    known_fields: [position, inventory, stats, world_data, map_exploration]
+    notes: "zlib compressed character saves; 808 mod files"
+
+  - name: "Palworld"
+    publisher: "Pocketpair"
+    engine: ue5
+    save_type: binary
+    encryption: [protobuf]
+    extensions: [".sav"]
+    paths:
+      - "%LOCALAPPDATA%/Pal/Saved/SaveGames/"
+    known_fields: [pals, inventory, base_level, technology, player_stats]
+    notes: "Protobuf-based save format; 140 mod files"
+
+  - name: "Enshrouded"
+    publisher: "Keen Games"
+    engine: proprietary
+    save_type: binary
+    encryption: [lz4_compress]
+    extensions: [".dat"]
+    paths:
+      - "%USERPROFILE%/Saved Games/Enshrouded/"
+    known_fields: [character_data, world_state, quests, inventory, building]
+    notes: "LZ4 compressed save; 42 mod files"
+
+  - name: "Soulmask"
+    publisher: "CampFire Studio"
+    engine: ue4
+    save_type: encrypted_binary
+    encryption: [aes_ecb]
+    extensions: [".sav"]
+    paths:
+      - "%LOCALAPPDATA%/Soulmask/Saved/SaveGames/"
+    known_fields: [mask_power, tribe_level, resources, followers, map_progress]
+    notes: "AES encrypted save; requires key extraction from binary"
+
+  - name: "Green Hell"
+    publisher: "Creepy Jar"
+    engine: unity
+    save_type: encrypted_binary
+    encryption: [xor_single_byte]
+    extensions: [".sav"]
+    paths:
+      - "%USERPROFILE%/AppData/LocalLow/Creepy Jar/Green Hell/"
+    known_fields: [health, nutrients, inventory, position, sanity, skills]
+    notes: "Simple XOR encryption; 5204 mod files"
+
+  - name: "Sons Of The Forest"
+    publisher: "Endnight Games"
+    engine: unity
+    save_type: binary
+    encryption: []
+    extensions: [".zip", ".sav"]
+    paths:
+      - "%APPDATA%/../LocalLow/Endnight/SonsOfTheForest/Saves/"
+    known_fields: [player_position, inventory, building_states, npc_states, world_time]
+    notes: "Save inside ZIP container; 1118 mod files"
+
+  - name: "The Forest"
+    publisher: "Endnight Games"
+    engine: unity
+    save_type: binary
+    encryption: []
+    extensions: [".sav"]
+    paths:
+      - "%APPDATA%/../LocalLow/SKS/TheForest/"
+    known_fields: [player_data, world_state, building_data, enemy_states]
+    notes: "Similar to Sons Of The Forest format; 912 mod files"
+
+  - name: "Pummel Party"
+    publisher: "Rebuilt Games"
+    engine: unity
+    save_type: json
+    encryption: []
+    extensions: [".sav", ".json"]
+    paths:
+      - "%APPDATA%/../LocalLow/Rebuilt Games/Pummel Party/"
+    known_fields: [player_profiles, board_progress, unlocked_items, stats]
+    notes: "Plain JSON saves; 4378 mod files"
+
+  - name: "Raft"
+    publisher: "Redbeet Interactive"
+    engine: unity
+    save_type: json
+    encryption: []
+    extensions: [".json"]
+    paths:
+      - "%APPDATA%/../LocalLow/Redbeet Interactive/Raft/User/"
+    known_fields: [world_data, player_inventory, raft_state, story_progress]
+    notes: "JSON save format; 357 mod files"
+
+  - name: "Pratfall"
+    publisher: "Unknown"
+    engine: godot
+    save_type: binary
+    encryption: [xor_single_byte]
+    extensions: [".dat", ".save"]
+    paths:
+      - "%APPDATA%/Godot/app_userdata/Pratfall/"
+    known_fields: [player_progress, settings, achievements]
+    notes: "Godot game with simple XOR; extracted assets available"
+
+  - name: "RESIDENT EVIL requiem"
+    publisher: "Capcom"
+    engine: re_engine
+    save_type: encrypted_binary
+    encryption: [xtea, xor_multi_byte]
+    extensions: [".bin"]
+    paths:
+      - "%USERPROFILE%/Documents/Capcom/RESIDENT EVIL requiem/"
+    known_fields: [progress, inventory, weapons, upgrades, unlocks]
+    notes: "RE Engine with XTEA encryption"
+
+  - name: "Blazblue Entropy Effect"
+    publisher: "ARC SYSTEM WORKS"
+    engine: unity
+    save_type: binary
+    encryption: [checksum_crc32]
+    extensions: [".dat", ".sav"]
+    paths:
+      - "%APPDATA%/../LocalLow/91Act/BlazblueEntropyEffect/"
+    known_fields: [character_progress, unlocks, currency, settings]
+    notes: "CRC32 checksum; 2289 mod files"
+
+  - name: "Chained Together"
+    publisher: "Anegar Games"
+    engine: unity
+    save_type: json
+    encryption: []
+    extensions: [".json", ".sav"]
+    paths:
+      - "%APPDATA%/../LocalLow/Anegar Games/ChainedTogether/"
+    known_fields: [progress, achievements, settings]
+    notes: "Simple JSON save; 78 mod files"
+
+  - name: "Climber Animals Together"
+    publisher: "Unknown"
+    engine: unity
+    save_type: binary
+    encryption: []
+    extensions: [".sav"]
+    paths:
+      - "%APPDATA%/../LocalLow/ClimberAnimalsTogether/"
+    known_fields: [progress, unlocks]
+    notes: "74 mod files; Mod project planned (B站 BV1GxcQznEeC)"
+
+  - name: "Super Bunny Man"
+    publisher: "Catobyte"
+    engine: unity
+    save_type: json
+    encryption: []
+    extensions: [".json"]
+    paths:
+      - "%APPDATA%/../LocalLow/Catobyte/Super Bunny Man/"
+    known_fields: [level_progress, skins, settings]
+    notes: "432 mod files"
+
+  - name: "Unspottable"
+    publisher: "GrosChevaux"
+    engine: unity
+    save_type: json
+    encryption: []
+    extensions: [".json"]
+    paths:
+      - "%USERPROFILE%/AppData/LocalLow/GrosChevaux/Unspottable/"
+    known_fields: [unlocks, stats, settings]
+    notes: "602 mod files"
+
+  - name: "Fish Stick Protocol"
+    publisher: "Unknown"
+    engine: unity
+    save_type: binary
+    encryption: []
+    extensions: [".sav"]
+    paths:
+      - "%APPDATA%/../LocalLow/FishStickProtocol/"
+    known_fields: [progress, settings]
+    notes: "52 mod files"
+
+  - name: "Heave Ho"
+    publisher: "Le Cartel Studio"
+    engine: unity
+    save_type: json
+    encryption: []
+    extensions: [".json"]
+    paths:
+      - "%APPDATA%/../LocalLow/Le Cartel/Heave Ho/"
+    known_fields: [level_progress, costumes]
+    notes: "286 mod files"
+
+  - name: "We Gotta Go"
+    publisher: "Unknown"
+    engine: unity
+    save_type: binary
+    encryption: []
+    extensions: [".sav"]
+    paths:
+      - "%APPDATA%/../LocalLow/WeGottaGo/"
+    known_fields: [progress, settings]
+    notes: "69 mod files"
+
+  - name: "Windrose Demo"
+    publisher: "Unknown"
+    engine: unity
+    save_type: json
+    encryption: []
+    extensions: [".json"]
+    paths:
+      - "%APPDATA%/../LocalLow/Windrose/"
+    known_fields: [demo_progress, settings]
+    notes: "54 mod files"
+
+  - name: "PEAK"
+    publisher: "Unknown"
+    engine: unity
+    save_type: binary
+    encryption: []
+    extensions: [".sav"]
+    paths:
+      - "%APPDATA%/../LocalLow/PEAK/"
+    known_fields: [progress, stats]
+    notes: "502 mod files"
+
+  - name: "ScapeGoat"
+    publisher: "Unknown"
+    engine: unity
+    save_type: binary
+    encryption: []
+    extensions: [".sav"]
+    paths:
+      - "%APPDATA%/../LocalLow/ScapeGoat/"
+    known_fields: [progress, settings]
+    notes: "146 mod files"
+
+  - name: "Icarus"
+    publisher: "RocketWerkz"
+    engine: ue4
+    save_type: binary
+    encryption: []
+    extensions: [".json", ".sav"]
+    paths:
+      - "%LOCALAPPDATA%/Icarus/Saved/SaveGames/"
+    known_fields: [character, prospect_data, inventory, talents, workshop]
+    notes: "UE4 save; 506 mod files"
+
+  - name: "Grounded"
+    publisher: "Obsidian Entertainment"
+    engine: ue4
+    save_type: binary
+    encryption: []
+    extensions: [".sav"]
+    paths:
+      - "%LOCALAPPDATA%/Grounded/Saved/SaveGames/"
+    known_fields: [player_data, world_state, base_building, research, mutations]
+    notes: "UE4 save; 148 mod files"
+
+  - name: "Grounded 2"
+    publisher: "Obsidian Entertainment"
+    engine: ue5
+    save_type: binary
+    encryption: []
+    extensions: [".sav"]
+    paths:
+      - "%LOCALAPPDATA%/Grounded2/Saved/SaveGames/"
+    known_fields: [player_data, world_state, base_building, research]
+    notes: "UE5 save; 292 mod files"
+
+  - name: "Teenage Mutant Ninja Turtles Splintered Fate"
+    publisher: "Super Evil Megacorp"
+    engine: unity
+    save_type: json
+    encryption: []
+    extensions: [".json"]
+    paths:
+      - "%APPDATA%/../LocalLow/Super Evil Megacorp/TMNT/"
+    known_fields: [run_progress, unlocks, turtle_upgrades]
+    notes: "45 mod files"

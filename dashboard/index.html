@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prometheus — AI 驱动跨游戏存档逆向工程引擎</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 粒子背景画布 -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- 全局通知容器 -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- 侧边栏 -->
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M24 4L6 14v20l18 10 18-10V14L24 4z" fill="none" stroke="#e94560" stroke-width="2"/>
+                        <path d="M24 14l-9 5v10l9 5 9-5V19l-9-5z" fill="none" stroke="#e94560" stroke-width="1.5"/>
+                        <circle cx="24" cy="24" r="3" fill="#e94560"/>
+                        <line x1="24" y1="27" x2="24" y2="34" stroke="#e94560" stroke-width="1.5"/>
+                        <line x1="24" y1="14" x2="24" y2="21" stroke="#e94560" stroke-width="1.5"/>
+                        <line x1="15" y1="24" x2="10" y2="24" stroke="#e94560" stroke-width="1.5"/>
+                        <line x1="33" y1="24" x2="38" y2="24" stroke="#e94560" stroke-width="1.5"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-title">PROMETHEUS</span>
+                    <span class="logo-subtitle">普罗米修斯引擎</span>
+                </div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#dashboard" class="nav-item active" data-view="dashboard">
+                <span class="nav-icon">📊</span>
+                <span class="nav-label">仪表盘</span>
+                <span class="nav-indicator"></span>
+            </a>
+            <a href="#scanner" class="nav-item" data-view="scanner">
+                <span class="nav-icon">🔍</span>
+                <span class="nav-label">扫描存档</span>
+                <span class="nav-indicator"></span>
+            </a>
+            <a href="#analyzer" class="nav-item" data-view="analyzer">
+                <span class="nav-icon">🧬</span>
+                <span class="nav-label">分析存档</span>
+                <span class="nav-indicator"></span>
+            </a>
+            <a href="#editor" class="nav-item" data-view="editor">
+                <span class="nav-icon">✏️</span>
+                <span class="nav-label">编辑存档</span>
+                <span class="nav-indicator"></span>
+            </a>
+            <a href="#schema" class="nav-item" data-view="schema">
+                <span class="nav-icon">📚</span>
+                <span class="nav-label">Schema库</span>
+                <span class="nav-indicator"></span>
+            </a>
+            <a href="#settings" class="nav-item" data-view="settings">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-label">设置</span>
+                <span class="nav-indicator"></span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="connection-status" id="connectionStatus">
+                <span class="status-dot offline"></span>
+                <span>引擎状态: <span id="engineStatus">离线</span></span>
+            </div>
+            <div class="version-info">v2.4.1 · Nous Research</div>
+        </div>
+    </aside>
+
+    <!-- 主内容区域 -->
+    <main id="mainContent" class="main-content">
+        <!-- 视图：仪表盘 -->
+        <section id="view-dashboard" class="view active">
+            <div class="view-header">
+                <h1 class="view-title">📊 系统仪表盘</h1>
+                <div class="view-actions">
+                    <button class="btn btn-outline" onclick="App.refreshDashboard()">🔄 刷新数据</button>
+                </div>
+            </div>
+            <!-- 统计卡片 -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-icon">🔬</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="statTotalScans">1,247</span>
+                        <span class="stat-label">总扫描次数</span>
+                    </div>
+                    <div class="stat-trend up">↑ 12%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🧬</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="statTotalAnalyses">893</span>
+                        <span class="stat-label">完成分析</span>
+                    </div>
+                    <div class="stat-trend up">↑ 8%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📚</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="statTotalSchemas">56</span>
+                        <span class="stat-label">Schema 数量</span>
+                    </div>
+                    <div class="stat-trend up">↑ 5</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⚡</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="statUptime">127h</span>
+                        <span class="stat-label">运行时间</span>
+                    </div>
+                    <div class="stat-trend stable">● 稳定</div>
+                </div>
+            </div>
+            <!-- Agent 状态 -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">🤖 AI Agent 状态</h2>
+                </div>
+                <div class="agent-grid" id="agentGrid">
+                    <div class="agent-card" data-agent="oracle">
+                        <div class="agent-status-bar running"></div>
+                        <div class="agent-header">
+                            <span class="agent-icon">🔮</span>
+                            <span class="agent-name">Oracle</span>
+                            <span class="agent-badge running">运行中</span>
+                        </div>
+                        <div class="agent-desc">文件识别与引擎检测</div>
+                        <div class="agent-stats">
+                            <span>处理: <strong>1.2k</strong></span>
+                            <span>成功率: <strong>98.7%</strong></span>
+                        </div>
+                    </div>
+                    <div class="agent-card" data-agent="architect">
+                        <div class="agent-status-bar running"></div>
+                        <div class="agent-header">
+                            <span class="agent-icon">🏗️</span>
+                            <span class="agent-name">Architect</span>
+                            <span class="agent-badge running">运行中</span>
+                        </div>
+                        <div class="agent-desc">结构分析与Schema推断</div>
+                        <div class="agent-stats">
+                            <span>处理: <strong>856</strong></span>
+                            <span>成功率: <strong>95.2%</strong></span>
+                        </div>
+                    </div>
+                    <div class="agent-card" data-agent="cipher">
+                        <div class="agent-status-bar idle"></div>
+                        <div class="agent-header">
+                            <span class="agent-icon">🔐</span>
+                            <span class="agent-name">Cipher</span>
+                            <span class="agent-badge idle">待命</span>
+                        </div>
+                        <div class="agent-desc">加密检测与解密引擎</div>
+                        <div class="agent-stats">
+                            <span>处理: <strong>432</strong></span>
+                            <span>成功率: <strong>89.1%</strong></span>
+                        </div>
+                    </div>
+                    <div class="agent-card" data-agent="mapper">
+                        <div class="agent-status-bar running"></div>
+                        <div class="agent-header">
+                            <span class="agent-icon">🗺️</span>
+                            <span class="agent-name">Mapper</span>
+                            <span class="agent-badge running">运行中</span>
+                        </div>
+                        <div class="agent-desc">字段映射与类型推断</div>
+                        <div class="agent-stats">
+                            <span>处理: <strong>723</strong></span>
+                            <span>成功率: <strong>93.5%</strong></span>
+                        </div>
+                    </div>
+                    <div class="agent-card" data-agent="hexer">
+                        <div class="agent-status-bar completed"></div>
+                        <div class="agent-header">
+                            <span class="agent-icon">🔢</span>
+                            <span class="agent-name">Hexer</span>
+                            <span class="agent-badge completed">已完成</span>
+                        </div>
+                        <div class="agent-desc">Hex数据解析与可视化</div>
+                        <div class="agent-stats">
+                            <span>处理: <strong>1.1k</strong></span>
+                            <span>成功率: <strong>99.1%</strong></span>
+                        </div>
+                    </div>
+                    <div class="agent-card" data-agent="validator">
+                        <div class="agent-status-bar idle"></div>
+                        <div class="agent-header">
+                            <span class="agent-icon">✅</span>
+                            <span class="agent-name">Validator</span>
+                            <span class="agent-badge idle">待命</span>
+                        </div>
+                        <div class="agent-desc">数据校验与一致性检查</div>
+                        <div class="agent-stats">
+                            <span>处理: <strong>678</strong></span>
+                            <span>成功率: <strong>97.3%</strong></span>
+                        </div>
+                    </div>
+                    <div class="agent-card" data-agent="merger">
+                        <div class="agent-status-bar completed"></div>
+                        <div class="agent-header">
+                            <span class="agent-icon">🔗</span>
+                            <span class="agent-name">Merger</span>
+                            <span class="agent-badge completed">已完成</span>
+                        </div>
+                        <div class="agent-desc">跨存档数据合并与关联</div>
+                        <div class="agent-stats">
+                            <span>处理: <strong>234</strong></span>
+                            <span>成功率: <strong>91.8%</strong></span>
+                        </div>
+                    </div>
+                    <div class="agent-card" data-agent="exporter">
+                        <div class="agent-status-bar idle"></div>
+                        <div class="agent-header">
+                            <span class="agent-icon">📤</span>
+                            <span class="agent-name">Exporter</span>
+                            <span class="agent-badge idle">待命</span>
+                        </div>
+                        <div class="agent-desc">数据导出与格式转换</div>
+                        <div class="agent-stats">
+                            <span>处理: <strong>512</strong></span>
+                            <span>成功率: <strong>99.5%</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- 最近活动 -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">📋 最近活动</h2>
+                </div>
+                <div class="activity-list" id="activityList">
+                    <div class="activity-item">
+                        <span class="activity-time">14:32:15</span>
+                        <span class="activity-type scan">扫描</span>
+                        <span class="activity-desc">检测到存档文件: savegame_001.dat (Unreal Engine 5)</span>
+                    </div>
+                    <div class="activity-item">
+                        <span class="activity-time">14:28:03</span>
+                        <span class="activity-type analysis">分析</span>
+                        <span class="activity-desc">完成分析: player_data.sav → 47个字段已识别</span>
+                    </div>
+                    <div class="activity-item">
+                        <span class="activity-time">14:15:42</span>
+                        <span class="activity-type schema">Schema</span>
+                        <span class="activity-desc">新Schema已注册: EldenRing.SaveData v2.1.0</span>
+                    </div>
+                    <div class="activity-item">
+                        <span class="activity-time">13:58:21</span>
+                        <span class="activity-type edit">编辑</span>
+                        <span class="activity-desc">存档已修改: health 800 → 9999</span>
+                    </div>
+                    <div class="activity-item">
+                        <span class="activity-time">13:45:00</span>
+                        <span class="activity-type error">错误</span>
+                        <span class="activity-desc">加密检测失败: unknown_crypt.bin (未知算法)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 视图：扫描存档 -->
+        <section id="view-scanner" class="view">
+            <div class="view-header">
+                <h1 class="view-title">🔍 扫描存档文件</h1>
+                <div class="view-actions">
+                    <button class="btn btn-primary" id="btnStartScan" onclick="Scanner.startScan()">▶ 开始扫描</button>
+                    <button class="btn btn-outline" onclick="Scanner.clearResults()">🗑️ 清除结果</button>
+                </div>
+            </div>
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">📂 选择扫描目录</h2>
+                </div>
+                <div class="scan-input-area">
+                    <div class="drop-zone" id="dropZone">
+                        <div class="drop-zone-content">
+                            <span class="drop-icon">📁</span>
+                            <p>拖放文件夹到此处，或点击选择</p>
+                            <span class="drop-hint">支持批量扫描多个存档文件</span>
+                        </div>
+                        <input type="file" id="fileInput" webkitdirectory directory multiple hidden>
+                    </div>
+                    <div class="path-input-row">
+                        <input type="text" id="scanPath" class="input" placeholder="或手动输入目录路径...">
+                        <button class="btn btn-outline" onclick="Scanner.browsePath()">📂 浏览</button>
+                    </div>
+                </div>
+            </div>
+            <!-- 扫描进度 -->
+            <div class="panel" id="scanProgressPanel" style="display:none;">
+                <div class="panel-header">
+                    <h2 class="panel-title">⏳ 扫描进度</h2>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="scanProgressFill"></div>
+                    </div>
+                    <div class="progress-info">
+                        <span id="scanProgressText">准备中...</span>
+                        <span id="scanProgressPercent">0%</span>
+                    </div>
+                </div>
+            </div>
+            <!-- 扫描结果 -->
+            <div class="panel" id="scanResultsPanel" style="display:none;">
+                <div class="panel-header">
+                    <h2 class="panel-title">📋 扫描结果</h2>
+                    <div class="filter-group">
+                        <select id="filterEngine" class="select" onchange="Scanner.applyFilter()">
+                            <option value="all">全部引擎</option>
+                            <option value="unreal">Unreal Engine</option>
+                            <option value="unity">Unity</option>
+                            <option value="source">Source Engine</option>
+                            <option value="custom">自定义格式</option>
+                        </select>
+                        <select id="filterType" class="select" onchange="Scanner.applyFilter()">
+                            <option value="all">全部类型</option>
+                            <option value="save">存档文件</option>
+                            <option value="config">配置文件</option>
+                            <option value="data">数据文件</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="data-table" id="scanResultsTable">
+                        <thead>
+                            <tr>
+                                <th>文件名</th>
+                                <th>路径</th>
+                                <th>引擎</th>
+                                <th>类型</th>
+                                <th>大小</th>
+                                <th>修改时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scanResultsBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 视图：分析存档 -->
+        <section id="view-analyzer" class="view">
+            <div class="view-header">
+                <h1 class="view-title">🧬 分析存档结构</h1>
+                <div class="view-actions">
+                    <button class="btn btn-primary" id="btnStartAnalysis" onclick="Analyzer.startAnalysis()">▶ 开始分析</button>
+                    <button class="btn btn-outline" onclick="Analyzer.exportReport()">📄 导出报告</button>
+                </div>
+            </div>
+            <!-- 当前分析文件信息 -->
+            <div class="panel" id="analysisFileInfo" style="display:none;">
+                <div class="panel-header">
+                    <h2 class="panel-title">📄 当前文件</h2>
+                </div>
+                <div class="file-info-bar">
+                    <span id="analysisFileName">—</span>
+                    <span class="file-info-sep">|</span>
+                    <span id="analysisFileSize">—</span>
+                    <span class="file-info-sep">|</span>
+                    <span id="analysisFileEngine">—</span>
+                    <span class="file-info-sep">|</span>
+                    <span id="analysisFileEntropy">熵值: —</span>
+                </div>
+            </div>
+            <!-- DAG 管道可视化 -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">🔗 分析管道 (DAG)</h2>
+                </div>
+                <div class="dag-pipeline" id="dagPipeline">
+                    <div class="dag-layer" data-layer="1">
+                        <div class="dag-node active">
+                            <span class="dag-node-icon">📥</span>
+                            <span class="dag-node-label">文件读取</span>
+                        </div>
+                        <div class="dag-arrow">→</div>
+                    </div>
+                    <div class="dag-layer" data-layer="2">
+                        <div class="dag-node">
+                            <span class="dag-node-icon">🔍</span>
+                            <span class="dag-node-label">引擎检测</span>
+                        </div>
+                        <div class="dag-arrow">→</div>
+                    </div>
+                    <div class="dag-layer" data-layer="3">
+                        <div class="dag-node">
+                            <span class="dag-node-icon">🔐</span>
+                            <span class="dag-node-label">解密处理</span>
+                        </div>
+                        <div class="dag-arrow">→</div>
+                    </div>
+                    <div class="dag-layer" data-layer="4">
+                        <div class="dag-node">
+                            <span class="dag-node-icon">🏗️</span>
+                            <span class="dag-node-label">结构解析</span>
+                        </div>
+                        <div class="dag-arrow">→</div>
+                    </div>
+                    <div class="dag-layer" data-layer="5">
+                        <div class="dag-node">
+                            <span class="dag-node-icon">🗺️</span>
+                            <span class="dag-node-label">字段映射</span>
+                        </div>
+                        <div class="dag-arrow">→</div>
+                    </div>
+                    <div class="dag-layer" data-layer="6">
+                        <div class="dag-node">
+                            <span class="dag-node-icon">✅</span>
+                            <span class="dag-node-label">数据输出</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Agent 分析状态 -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">🤖 Agent 分析状态</h2>
+                </div>
+                <div class="agent-analysis-grid" id="agentAnalysisGrid">
+                    <!-- 动态填充 -->
+                </div>
+            </div>
+            <!-- 字段列表 -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">📋 识别字段</h2>
+                    <span class="field-count" id="fieldCount">0 个字段</span>
+                </div>
+                <div class="table-container">
+                    <table class="data-table" id="fieldTable">
+                        <thead>
+                            <tr>
+                                <th>偏移量</th>
+                                <th>类型</th>
+                                <th>名称</th>
+                                <th>值</th>
+                                <th>大小</th>
+                                <th>置信度</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fieldTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- Hex 查看器 & 熵图 -->
+            <div class="two-col-panel">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">🔢 Hex 查看器</h2>
+                    </div>
+                    <div class="hex-viewer" id="hexViewer">
+                        <pre id="hexContent">选择文件进行分析以查看Hex数据...</pre>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">📈 熵值分析</h2>
+                    </div>
+                    <div class="entropy-chart-container">
+                        <canvas id="entropyChart" width="400" height="200"></canvas>
+                    </div>
+                    <div class="entropy-legend">
+                        <span class="entropy-low">■ 低熵 (结构化)</span>
+                        <span class="entropy-mid">■ 中熵</span>
+                        <span class="entropy-high">■ 高熵 (加密/压缩)</span>
+                    </div>
+                </div>
+            </div>
+            <!-- 加密检测结果 -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">🔐 加密检测结果</h2>
+                </div>
+                <div class="crypto-results" id="cryptoResults">
+                    <div class="crypto-item">
+                        <span class="crypto-label">检测状态:</span>
+                        <span class="crypto-value" id="cryptoStatus">等待分析...</span>
+                    </div>
+                    <div class="crypto-item">
+                        <span class="crypto-label">加密算法:</span>
+                        <span class="crypto-value" id="cryptoAlgorithm">—</span>
+                    </div>
+                    <div class="crypto-item">
+                        <span class="crypto-label">密钥类型:</span>
+                        <span class="crypto-value" id="cryptoKeyType">—</span>
+                    </div>
+                    <div class="crypto-item">
+                        <span class="crypto-label">置信度:</span>
+                        <span class="crypto-value" id="cryptoConfidence">—</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 视图：编辑存档 -->
+        <section id="view-editor" class="view">
+            <div class="view-header">
+                <h1 class="view-title">✏️ 编辑存档数据</h1>
+                <div class="view-actions">
+                    <button class="btn btn-primary" onclick="Editor.saveChanges()">💾 保存修改</button>
+                    <button class="btn btn-outline" onclick="Editor.loadFile()">📂 加载存档</button>
+                    <button class="btn btn-outline" onclick="Editor.exportFile()">📤 导出存档</button>
+                    <button class="btn btn-danger" onclick="Editor.showDiff()">📋 查看变更</button>
+                </div>
+            </div>
+            <!-- 文件信息 -->
+            <div class="panel" id="editorFileInfo" style="display:none;">
+                <div class="panel-header">
+                    <h2 class="panel-title">📄 当前编辑文件</h2>
+                </div>
+                <div class="file-info-bar">
+                    <span id="editorFileName">—</span>
+                    <span class="file-info-sep">|</span>
+                    <span id="editorFileSchema">Schema: —</span>
+                </div>
+            </div>
+            <!-- 动态表单 -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">📝 字段编辑器</h2>
+                    <div class="editor-search">
+                        <input type="text" class="input input-sm" placeholder="搜索字段..." oninput="Editor.filterFields(this.value)">
+                    </div>
+                </div>
+                <div class="editor-form-container" id="editorFormContainer">
+                    <div class="empty-state">
+                        <span class="empty-icon">📂</span>
+                        <p>请先加载存档文件以编辑字段</p>
+                        <button class="btn btn-primary" onclick="Editor.loadFile()">📂 加载存档</button>
+                    </div>
+                </div>
+            </div>
+            <!-- 变更对比 -->
+            <div class="panel" id="diffPanel" style="display:none;">
+                <div class="panel-header">
+                    <h2 class="panel-title">📋 变更记录</h2>
+                    <button class="btn btn-sm btn-outline" onclick="Editor.hideDiff()">✕ 关闭</button>
+                </div>
+                <div class="diff-container" id="diffContainer">
+                </div>
+            </div>
+            <!-- Hex 值显示 -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">🔢 Hex 预览</h2>
+                </div>
+                <div class="hex-preview" id="editorHexPreview">
+                    <pre>加载存档后显示Hex预览...</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- 视图：Schema库 -->
+        <section id="view-schema" class="view">
+            <div class="view-header">
+                <h1 class="view-title">📚 Schema 库</h1>
+                <div class="view-actions">
+                    <button class="btn btn-primary">📥 导入Schema</button>
+                    <button class="btn btn-outline">📤 导出全部</button>
+                </div>
+            </div>
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">已注册的 Schema</h2>
+                    <div class="schema-search">
+                        <input type="text" class="input input-sm" placeholder="搜索 Schema...">
+                    </div>
+                </div>
+                <div class="schema-grid" id="schemaGrid">
+                    <div class="schema-card">
+                        <div class="schema-card-header">
+                            <span class="schema-game-icon">⚔️</span>
+                            <div>
+                                <h3>EldenRing.SaveData</h3>
+                                <span class="schema-version">v2.1.0</span>
+                            </div>
+                        </div>
+                        <div class="schema-card-body">
+                            <div class="schema-stat"><span>字段数:</span> <strong>247</strong></div>
+                            <div class="schema-stat"><span>引擎:</span> <strong>Custom</strong></div>
+                            <div class="schema-stat"><span>加密:</span> <strong>AES-128</strong></div>
+                        </div>
+                        <div class="schema-card-footer">
+                            <span class="schema-date">2026-05-15</span>
+                            <button class="btn btn-sm btn-outline">查看详情</button>
+                        </div>
+                    </div>
+                    <div class="schema-card">
+                        <div class="schema-card-header">
+                            <span class="schema-game-icon">🏎️</span>
+                            <div>
+                                <h3>Cyberpunk2077.SaveData</h3>
+                                <span class="schema-version">v1.8.3</span>
+                            </div>
+                        </div>
+                        <div class="schema-card-body">
+                            <div class="schema-stat"><span>字段数:</span> <strong>512</strong></div>
+                            <div class="schema-stat"><span>引擎:</span> <strong>REDengine</strong></div>
+                            <div class="schema-stat"><span>加密:</span> <strong>XOR+CRC</strong></div>
+                        </div>
+                        <div class="schema-card-footer">
+                            <span class="schema-date">2026-05-10</span>
+                            <button class="btn btn-sm btn-outline">查看详情</button>
+                        </div>
+                    </div>
+                    <div class="schema-card">
+                        <div class="schema-card-header">
+                            <span class="schema-game-icon">🐉</span>
+                            <div>
+                                <h3>SkyrimSE.SaveGame</h3>
+                                <span class="schema-version">v3.2.0</span>
+                            </div>
+                        </div>
+                        <div class="schema-card-body">
+                            <div class="schema-stat"><span>字段数:</span> <strong>1,024</strong></div>
+                            <div class="schema-stat"><span>引擎:</span> <strong>Creation Engine</strong></div>
+                            <div class="schema-stat"><span>加密:</span> <strong>无</strong></div>
+                        </div>
+                        <div class="schema-card-footer">
+                            <span class="schema-date">2026-04-28</span>
+                            <button class="btn btn-sm btn-outline">查看详情</button>
+                        </div>
+                    </div>
+                    <div class="schema-card">
+                        <div class="schema-card-header">
+                            <span class="schema-game-icon">🧟</span>
+                            <div>
+                                <h3>ResidentEvil4.SaveSlot</h3>
+                                <span class="schema-version">v1.2.0</span>
+                            </div>
+                        </div>
+                        <div class="schema-card-body">
+                            <div class="schema-stat"><span>字段数:</span> <strong>89</strong></div>
+                            <div class="schema-stat"><span>引擎:</span> <strong>RE Engine</strong></div>
+                            <div class="schema-stat"><span>加密:</span> <strong>Blowfish</strong></div>
+                        </div>
+                        <div class="schema-card-footer">
+                            <span class="schema-date">2026-04-15</span>
+                            <button class="btn btn-sm btn-outline">查看详情</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 视图：设置 -->
+        <section id="view-settings" class="view">
+            <div class="view-header">
+                <h1 class="view-title">⚙️ 系统设置</h1>
+            </div>
+            <div class="settings-grid">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">🔌 引擎连接</h2>
+                    </div>
+                    <div class="settings-form">
+                        <div class="form-group">
+                            <label>API 端点</label>
+                            <input type="text" class="input" value="http://localhost:9090/api" id="settingApiEndpoint">
+                        </div>
+                        <div class="form-group">
+                            <label>WebSocket 端点</label>
+                            <input type="text" class="input" value="ws://localhost:9090/ws" id="settingWsEndpoint">
+                        </div>
+                        <div class="form-group">
+                            <label>API 密钥</label>
+                            <input type="password" class="input" value="••••••••••••••••" id="settingApiKey">
+                        </div>
+                        <button class="btn btn-primary" onclick="App.saveSettings()">💾 保存设置</button>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">🎨 界面设置</h2>
+                    </div>
+                    <div class="settings-form">
+                        <div class="form-group">
+                            <label>语言</label>
+                            <select class="select">
+                                <option selected>简体中文</option>
+                                <option>English</option>
+                                <option>日本語</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>主题</label>
+                            <select class="select">
+                                <option selected>暗色科幻 (Dark Sci-Fi)</option>
+                                <option>经典暗色</option>
+                                <option>高对比度</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>动画效果</label>
+                            <div class="toggle-group">
+                                <label class="toggle">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <span>启用界面动画</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">📊 分析设置</h2>
+                    </div>
+                    <div class="settings-form">
+                        <div class="form-group">
+                            <label>最大文件大小 (MB)</label>
+                            <input type="number" class="input" value="512" id="settingMaxFileSize">
+                        </div>
+                        <div class="form-group">
+                            <label>并发 Agent 数量</label>
+                            <input type="number" class="input" value="4" id="settingConcurrency">
+                        </div>
+                        <div class="form-group">
+                            <label>分析超时 (秒)</label>
+                            <input type="number" class="input" value="300" id="settingTimeout">
+                        </div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">ℹ️ 关于</h2>
+                    </div>
+                    <div class="about-content">
+                        <div class="about-logo">PROMETHEUS</div>
+                        <p>普罗米修斯引擎 v2.4.1</p>
+                        <p>AI 驱动的跨游戏存档文件逆向工程引擎</p>
+                        <p class="about-meta">由 Nous Research 开发</p>
+                        <p class="about-meta">8 AI Agent · DAG 管道 · 实时分析</p>
+                        <p class="about-meta">© 2026 Prometheus Engine Team</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 模态框：文件详情 -->
+    <div id="modal" class="modal" style="display:none;">
+        <div class="modal-overlay" onclick="App.closeModal()"></div>
+        <div class="modal-content" id="modalContent">
+        </div>
+    </div>
+
+    <!-- 脚本 -->
+    <script src="js/app.js"></script>
+    <script src="js/scanner.js"></script>
+    <script src="js/analyzer.js"></script>
+    <script src="js/editor.js"></script>
+    <script>
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', () => {
+            App.init();
+        });
+    </script>
+</body>
+</html>

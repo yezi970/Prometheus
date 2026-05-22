@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{GAME_NAME}} 存档编辑器 — 普罗米修斯</title>
+  <!--
+    此模板由普罗米修斯 EditorForge 使用。
+    {{PLACEHOLDER}} 标记将在代码生成时被替换为游戏特定的内容。
+  -->
+  <style>
+    /* ═══════════════════════════════════════════════════════════════
+       普罗米修斯存档编辑器 — 基础暗色主题模板
+       所有 CSS 变量可被生成器覆盖以匹配特定游戏的主题。
+       ═══════════════════════════════════════════════════════════════ */
+
+    :root {
+      /* 核心调色板 */
+      --bg-primary: #1e1e1e;
+      --bg-secondary: #2d2d2d;
+      --bg-tertiary: #3c3c3c;
+      --bg-input: #252525;
+
+      /* 文本颜色 */
+      --text-primary: #dcdcdc;
+      --text-secondary: #a0a0a0;
+      --text-muted: #6a6a6a;
+
+      /* 强调色 */
+      --accent: #007acc;
+      --accent-hover: #1a8cde;
+      --accent-glow: rgba(0, 122, 204, 0.25);
+
+      /* 边框 */
+      --border: #444;
+      --border-light: #555;
+
+      /* 语义色 */
+      --danger: #e74c3c;
+      --success: #27ae60;
+      --warning: #f39c12;
+      --info: #3498db;
+
+      /* 排版 */
+      --font: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif;
+      --mono: 'Cascadia Code', 'Consolas', 'Fira Code', 'JetBrains Mono', monospace;
+      --font-size-sm: 0.85rem;
+      --font-size-base: 0.95rem;
+      --font-size-lg: 1.1rem;
+      --font-size-xl: 1.25rem;
+
+      /* 间距 */
+      --spacing-xs: 4px;
+      --spacing-sm: 8px;
+      --spacing-md: 12px;
+      --spacing-lg: 16px;
+      --spacing-xl: 24px;
+
+      /* 圆角 */
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+
+      /* 阴影 */
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,0.5);
+
+      /* 过渡 */
+      --transition-fast: 0.15s ease;
+      --transition-normal: 0.25s ease;
+    }
+
+    /* ──── 重置 ──── */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    /* ──── 工具栏 ──── */
+    .toolbar {
+      background: var(--bg-secondary);
+      padding: var(--spacing-md) var(--spacing-xl);
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-lg);
+      border-bottom: 2px solid var(--accent);
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+      z-index: 10;
+    }
+
+    .toolbar h2 {
+      font-size: var(--font-size-xl);
+      font-weight: 600;
+      white-space: nowrap;
+      color: var(--accent);
+      letter-spacing: -0.3px;
+    }
+
+    .toolbar .subtitle {
+      font-size: var(--font-size-sm);
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .toolbar-buttons {
+      display: flex;
+      gap: var(--spacing-sm);
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+
+    .toolbar button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: var(--font-size-base);
+      font-family: var(--font);
+      transition: background var(--transition-fast), transform var(--transition-fast);
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .toolbar button:hover {
+      background: var(--accent-hover);
+    }
+
+    .toolbar button:active {
+      transform: scale(0.97);
+    }
+
+    .toolbar button.secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .toolbar button.secondary:hover {
+      background: var(--border-light);
+    }
+
+    .toolbar button.danger {
+      background: var(--danger);
+    }
+
+    /* ──── 主编辑区域 ──── */
+    .editor-area {
+      flex: 1;
+      overflow: auto;
+      padding: var(--spacing-lg) var(--spacing-xl);
+    }
+
+    /* 编辑表格 */
+    .editor-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .editor-table thead th {
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      padding: 10px var(--spacing-md);
+      text-align: left;
+      font-weight: 600;
+      font-size: var(--font-size-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      user-select: none;
+    }
+
+    .editor-table tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background var(--transition-fast);
+    }
+
+    .editor-table tbody tr:hover {
+      background: var(--bg-secondary);
+    }
+
+    .editor-table tbody tr.modified {
+      background: rgba(0, 122, 204, 0.08);
+    }
+
+    .editor-table td {
+      padding: 10px var(--spacing-md);
+      vertical-align: middle;
+    }
+
+    /* 列宽占位 */
+    .col-field { width: 20%; min-width: 120px; }
+    .col-value { width: 30%; min-width: 150px; }
+    .col-type { width: 10%; min-width: 80px; }
+    .col-desc { width: 40%; min-width: 120px; }
+
+    .col-field label {
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .col-type {
+      color: var(--text-secondary);
+      font-size: var(--font-size-sm);
+    }
+
+    .col-desc {
+      color: var(--text-secondary);
+      font-size: var(--font-size-sm);
+      font-style: italic;
+    }
+
+    /* ──── 表单控件 ──── */
+    .field-input {
+      width: 100%;
+      padding: 6px 10px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: var(--font-size-base);
+      font-family: var(--font);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+
+    .field-input.mono {
+      font-family: var(--mono);
+      letter-spacing: 1px;
+    }
+
+    .field-input:invalid {
+      border-color: var(--danger);
+    }
+
+    .field-input:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .field-select {
+      width: 100%;
+      padding: 6px 10px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: var(--font-size-base);
+      font-family: var(--font);
+      cursor: pointer;
+    }
+
+    .field-select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .field-checkbox {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .flags-container {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-xs);
+    }
+
+    .flag-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--font-size-base);
+      cursor: pointer;
+      padding: 2px 0;
+    }
+
+    .flag-check {
+      accent-color: var(--accent);
+    }
+
+    /* ──── 空状态 ──── */
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state .empty-icon {
+      font-size: 3rem;
+      margin-bottom: var(--spacing-lg);
+      opacity: 0.6;
+    }
+
+    .empty-state p {
+      font-size: var(--font-size-lg);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .empty-state .empty-hint {
+      font-size: var(--font-size-sm);
+      color: var(--text-muted);
+    }
+
+    /* ──── 状态栏 ──── */
+    .status-bar {
+      background: var(--bg-secondary);
+      padding: 10px var(--spacing-xl);
+      font-size: var(--font-size-sm);
+      color: var(--text-secondary);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-md);
+    }
+
+    .status-bar.success { color: var(--success); }
+    .status-bar.error   { color: var(--danger); }
+    .status-bar.warning { color: var(--warning); }
+    .status-bar.info    { color: var(--info); }
+
+    .status-bar .byte-count {
+      margin-left: auto;
+      font-family: var(--mono);
+      font-size: var(--font-size-sm);
+    }
+
+    /* ──── Toast 通知 ──── */
+    .toast-container {
+      position: fixed;
+      bottom: 70px;
+      right: 20px;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: var(--spacing-sm);
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      padding: var(--spacing-md) var(--spacing-lg);
+      border-radius: var(--radius-md);
+      border-left: 4px solid var(--accent);
+      box-shadow: var(--shadow-md);
+      pointer-events: auto;
+      animation: toastSlideIn 0.3s ease;
+      max-width: 420px;
+      font-size: var(--font-size-base);
+    }
+
+    .toast.error   { border-left-color: var(--danger); }
+    .toast.success { border-left-color: var(--success); }
+    .toast.warning { border-left-color: var(--warning); }
+
+    .toast .toast-title {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    @keyframes toastSlideIn {
+      from { transform: translateX(120%); opacity: 0; }
+      to   { transform: translateX(0); opacity: 1; }
+    }
+
+    @keyframes toastSlideOut {
+      from { transform: translateX(0); opacity: 1; }
+      to   { transform: translateX(120%); opacity: 0; }
+    }
+
+    /* ──── 响应式布局 ──── */
+    @media (max-width: 768px) {
+      :root {
+        --font-size-base: 0.9rem;
+      }
+
+      .toolbar {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: var(--spacing-md);
+        gap: var(--spacing-sm);
+      }
+
+      .toolbar-buttons {
+        width: 100%;
+        margin-left: 0;
+      }
+
+      .toolbar button {
+        flex: 1;
+      }
+
+      .editor-table thead {
+        display: none;
+      }
+
+      .editor-table tbody tr {
+        display: flex;
+        flex-direction: column;
+        padding: var(--spacing-sm) 0;
+      }
+
+      .editor-table td {
+        display: block;
+        width: 100% !important;
+        padding: var(--spacing-xs) var(--spacing-md);
+      }
+
+      .col-type, .col-desc {
+        font-size: 0.75rem;
+      }
+
+      .toast-container {
+        left: var(--spacing-md);
+        right: var(--spacing-md);
+        bottom: 60px;
+      }
+
+      .toast {
+        max-width: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .toolbar h2 {
+        font-size: var(--font-size-lg);
+      }
+
+      .toolbar button {
+        font-size: var(--font-size-sm);
+        padding: 6px 12px;
+      }
+    }
+
+    /* ──── 打印样式 ──── */
+    @media print {
+      .toolbar, .status-bar, .toast-container {
+        display: none;
+      }
+
+      body {
+        background: #fff;
+        color: #000;
+      }
+
+      .editor-table {
+        border: 1px solid #ccc;
+      }
+
+      .field-input {
+        border: none;
+        background: none;
+        color: #000;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════ 工具栏 ═══════════════════ -->
+  <header class="toolbar">
+    <div>
+      <h2>🔥 {{GAME_NAME}} 存档编辑器</h2>
+      <span class="subtitle">引擎: {{ENGINE_ID}} · Schema v{{VERSION}}</span>
+    </div>
+    <div class="toolbar-buttons">
+      <button onclick="loadFile()">📂 加载存档</button>
+      <button onclick="downloadFile()">💾 下载存档</button>
+      <button class="secondary" onclick="exportJson()">📤 导出 JSON</button>
+      <button class="secondary" onclick="importJson()">📥 导入 JSON</button>
+    </div>
+  </header>
+
+  <!-- ═══════════════════ 编辑区域 ═══════════════════ -->
+  <main class="editor-area">
+    <!-- 字段编辑表格（由生成器填充实际字段行） -->
+    <table class="editor-table" id="editorTable">
+      <thead>
+        <tr>
+          <th class="col-field">字段名称</th>
+          <th class="col-value">当前值</th>
+          <th class="col-type">类型</th>
+          <th class="col-desc">说明</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- {{FIELD_ROWS}} -->
+      </tbody>
+    </table>
+
+    <!-- 空状态（尚未加载存档时显示） -->
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">📭</div>
+      <p>尚未加载存档文件</p>
+      <p class="empty-hint">点击「📂 加载存档」选择一个游戏存档文件以开始编辑。</p>
+    </div>
+  </main>
+
+  <!-- ═══════════════════ 状态栏 ═══════════════════ -->
+  <footer class="status-bar" id="statusBar">
+    <span>就绪 —— 请加载存档文件</span>
+    <span class="byte-count" id="byteCount"></span>
+  </footer>
+
+  <!-- ═══════════════════ Toast 容器 ═══════════════════ -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- 隐藏的文件输入控件 -->
+  <input type="file" id="fileInput" accept="*/*" style="display:none" onchange="handleFileSelect(event)">
+  <input type="file" id="jsonInput" accept=".json" style="display:none" onchange="handleJsonImport(event)">
+
+  <!-- ═══════════════════ Script 占位 ═══════════════════ -->
+  <script>
+    // 此模板包含最基础的脚本框架。
+    // 完整的加载/保存/验证逻辑由 HtmlGenerator 注入。
+    // 参见 HtmlGenerator.cs 中的 EmitJavaScript()。
+
+    'use strict';
+
+    let saveData = null;
+    let fileName = '';
+
+    // 字段定义（生成时注入）
+    const FIELD_DEFS = {{FIELD_DEFS_JSON}};
+
+    function loadFile() {
+      document.getElementById('fileInput').click();
+    }
+
+    async function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const buffer = await file.arrayBuffer();
+        saveData = new Uint8Array(buffer);
+        fileName = file.name;
+        populateAllFields();
+        setStatus(`✅ 已加载: ${fileName}  (${saveData.length} 字节)`);
+        document.getElementById('emptyState').style.display = 'none';
+      } catch (err) {
+        setStatus(`❌ 加载失败: ${err.message}`, 'error');
+      }
+      event.target.value = '';
+    }
+
+    function populateAllFields() {
+      // {{POPULATE_LOGIC}}
+    }
+
+    function downloadFile() {
+      // {{DOWNLOAD_LOGIC}}
+    }
+
+    function exportJson() {
+      // {{EXPORT_LOGIC}}
+    }
+
+    function importJson() {
+      document.getElementById('jsonInput').click();
+    }
+
+    async function handleJsonImport(event) {
+      // {{IMPORT_LOGIC}}
+    }
+
+    function setStatus(msg, cls) {
+      const bar = document.getElementById('statusBar');
+      bar.innerHTML = `<span>${msg}</span>`;
+      bar.className = 'status-bar' + (cls ? ' ' + cls : '');
+    }
+
+    // 初始化
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('emptyState').style.display = 'block';
+    });
+  </script>
+
+</body>
+</html>

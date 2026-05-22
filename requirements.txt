@@ -1,0 +1,38 @@
+# Prometheus 依赖
+# AI编排 + 二进制分析 + Web服务
+
+# === AI & LLM ===
+openai>=1.0.0          # OpenAI API client (for MiMo, DeepSeek, etc.)
+anthropic>=0.30.0      # Anthropic Claude API
+google-generativeai    # Google Gemini API
+
+# === Web Framework ===
+fastapi>=0.100.0
+uvicorn>=0.20.0
+pydantic>=2.0.0
+python-multipart
+
+# === 二进制分析 ===
+construct>=2.10.0      # Declarative binary parser
+numpy>=1.24.0          # Numerical analysis
+scipy>=1.10.0          # Entropy/statistical analysis
+
+# === 加密 & 压缩 ===
+pycryptodome>=3.18.0   # AES, XTEA, etc.
+zstandard>=0.20.0      # Zstandard compression
+
+# === 数据存储 ===
+pyyaml>=6.0
+sqlalchemy>=2.0.0
+
+# === CLI ===
+click>=8.0.0
+rich>=13.0.0           # Beautiful terminal output
+tqdm>=4.65.0           # Progress bars
+
+# === 开发 & 测试 ===
+pytest>=7.0.0
+pytest-asyncio
+pytest-cov
+black>=23.0.0
+mypy>=1.0.0

@@ -1,0 +1,164 @@
+{
+  "encryption_patterns": {
+    "xor_single_byte": {
+      "name": "单字节XOR",
+      "detection": "entropy_scan + byte_frequency_analysis",
+      "complexity": 1,
+      "common_games": [
+        "Sifu",
+        "Pratfall",
+        "Green Hell"
+      ],
+      "crack_method": "frequency_analysis + known_plaintext",
+      "c_code": "xor_scanner_8bit"
+    },
+    "xor_multi_byte": {
+      "name": "多字节循环XOR",
+      "detection": "n-gram_entropy + autocorrelation",
+      "complexity": 2,
+      "common_games": [
+        "DMC5",
+        "Resident Evil"
+      ],
+      "crack_method": "key_length_detection + frequency_analysis",
+      "c_code": "xor_scanner_multibyte"
+    },
+    "aes_ecb": {
+      "name": "AES-128/256 ECB",
+      "detection": "block_alignment_16 + byte_pattern_repeat",
+      "complexity": 4,
+      "common_games": [
+        "Sifu (partial)",
+        "Soulmask"
+      ],
+      "crack_method": "known_plaintext_attack + key_derivation_trace",
+      "c_code": "aes_ecb_detect"
+    },
+    "aes_cbc": {
+      "name": "AES-128/256 CBC",
+      "detection": "block_alignment_16 + iv_pattern + no_repeat",
+      "complexity": 5,
+      "common_games": [
+        "BlackMythWukong"
+      ],
+      "crack_method": "key_schedule_analysis + memory_dump",
+      "c_code": "aes_cbc_detect"
+    },
+    "xtea": {
+      "name": "XTEA/XXTEA",
+      "detection": "8byte_block + delta_constant_trace",
+      "complexity": 4,
+      "common_games": [
+        "RE Engine games"
+      ],
+      "crack_method": "delta_0x9E3779B9_detection + known_plaintext",
+      "c_code": "xtea_scanner"
+    },
+    "chacha20": {
+      "name": "ChaCha20",
+      "detection": "stream_cipher_entropy + counter_pattern",
+      "complexity": 5,
+      "common_games": [],
+      "crack_method": "nonce_reuse_detection + key_stream_xor",
+      "c_code": "chacha_detect"
+    },
+    "zlib_compress": {
+      "name": "zlib压缩",
+      "detection": "0x78_zlib_header + decompress_ratio_test",
+      "complexity": 1,
+      "common_games": [
+        "Valheim",
+        "7 Days To Die"
+      ],
+      "crack_method": "standard_zlib_decompress",
+      "c_code": "zlib_decompress"
+    },
+    "lz4_compress": {
+      "name": "LZ4/LZ4HC压缩",
+      "detection": "lz4_magic_0x184D2204 + frame_header",
+      "complexity": 2,
+      "common_games": [
+        "Enshrouded"
+      ],
+      "crack_method": "lz4_decompress",
+      "c_code": "lz4_decompress"
+    },
+    "oodle_compress": {
+      "name": "Oodle压缩",
+      "detection": "kraken_mermaid_selkie_bitstream",
+      "complexity": 3,
+      "common_games": [
+        "UE5 games",
+        "Sifu"
+      ],
+      "crack_method": "oo2core_decompress (external lib required)",
+      "c_code": "oodle_wrapper"
+    },
+    "base64_encode": {
+      "name": "Base64编码",
+      "detection": "character_set_A-Za-z0-9+/= + padding",
+      "complexity": 1,
+      "common_games": [
+        "Unity PlayerPrefs JSON saves"
+      ],
+      "crack_method": "base64_decode",
+      "c_code": "base64_decode"
+    },
+    "protobuf": {
+      "name": "Protocol Buffers",
+      "detection": "varint_pattern + field_wire_type_structure",
+      "complexity": 4,
+      "common_games": [
+        "Palworld",
+        "Craftopia"
+      ],
+      "crack_method": "proto_schema_inference + protobuf_decode",
+      "c_code": "protobuf_detect"
+    },
+    "checksum_crc32": {
+      "name": "CRC32校验",
+      "detection": "4byte_trailer + crc32_match",
+      "complexity": 1,
+      "common_games": [
+        "Many Unity games"
+      ],
+      "crack_method": "crc32_recalculate",
+      "c_code": "crc32_fix"
+    },
+    "checksum_adler32": {
+      "name": "Adler32校验",
+      "detection": "4byte_trailer + adler32_match",
+      "complexity": 1,
+      "common_games": [
+        "Some UE games"
+      ],
+      "crack_method": "adler32_recalculate",
+      "c_code": "adler32_fix"
+    },
+    "checksum_md5": {
+      "name": "MD5哈希校验",
+      "detection": "16byte_trailer + md5_match",
+      "complexity": 2,
+      "common_games": [
+        "It Takes Two",
+        "A Way Out"
+      ],
+      "crack_method": "md5_recalculate",
+      "c_code": "md5_fix"
+    }
+  },
+  "composite_detection": {
+    "compress_then_encrypt": {
+      "pattern": "compress → encrypt",
+      "signature": "encrypted_data_after_decompress_fails_entropy"
+    },
+    "encrypt_then_compress": {
+      "pattern": "encrypt → compress",
+      "signature": "high_entropy_after_decompress"
+    },
+    "encrypt_with_checksum": {
+      "pattern": "encrypt → append checksum",
+      "signature": "last_n_bytes_match_checksum_of_payload"
+    }
+  }
+}
